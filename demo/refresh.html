@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refresh Test: Reload Counter and Changing Board | WebMate</title>
+<meta name="description" content="A page for testing auto refresh. Every load shows a new load time, a higher reload count and a made-up pool booking board with reshuffled slots.">
+<meta name="theme-color" content="#F6F7FB">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-itunes-app" content="app-id=6754603951">
+<link rel="canonical" href="https://brknrcck.github.io/webmate/demo/refresh.html">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+      Test pages
+    </a>
+  </header>
+
+  <main>
+    <div class="title-row">
+      <h1>Lane booking</h1>
+      <button class="btn btn-quiet btn-small" id="reload" type="button">Reload</button>
+    </div>
+    <p class="sub">Pebblewick Community Pool</p>
+
+    <div class="stats stats-two">
+      <div class="stat">
+        <span class="stat-label">Loaded at</span>
+        <span class="stat-value" id="loaded">--:--:--</span>
+        <span class="stat-note" id="age">just now</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Reloads</span>
+        <span class="stat-value" id="count">0</span>
+        <span class="stat-note">in this tab</span>
+      </div>
+    </div>
+
+    <section class="board-card" aria-labelledby="board-title">
+      <h2 class="sr-only" id="board-title">Today’s lanes</h2>
+      <p class="board-summary" id="summary">Today’s lanes</p>
+      <div class="board-wrap">
+      <table class="board">
+        <caption class="sr-only">Lane availability by start time</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Start time</span></th>
+            <th scope="col">Lane 1</th>
+            <th scope="col">Lane 2</th>
+            <th scope="col">Lane 3</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+      <p class="legend" id="legend" hidden><i aria-hidden="true"></i>Changed since the last load</p>
+      <noscript><p class="muted">The board needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="info">
+      <h2>How to run this test</h2>
+      <ol>
+        <li>Open this page in WebMate.</li>
+        <li>Add a Refresh action, then a Delay of a few seconds so you can watch each load.</li>
+        <li>Choose the number of cycles and press play.</li>
+        <li>After every refresh the time is new, Reloads has gone up by one and the board has been reshuffled.</li>
+      </ol>
+    </section>
+
+    <section class="info">
+      <h2>What changes on each load</h2>
+      <p><strong>Loaded at</strong> is the time on your device when the page finished loading. <strong>Reloads</strong> counts how many times this tab has loaded the page again, and it is kept in the tab’s session storage, so it starts from zero in a new tab. Each lane is set to Available or Full at random, and an orange dot marks every slot that is different from the load before.</p>
+      <p>Pebblewick Community Pool does not exist. Nothing here can be booked.</p>
+      <p><button class="btn btn-quiet btn-small" id="reset" type="button">Reset the reload count</button></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Practice page for <a href="https://apps.apple.com/app/id6754603951">WebMate</a><span class="dot" aria-hidden="true">·</span><a class="foot-all" href="index.html">All test pages</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'webmate-demo-refresh';
+  var TIMES = ['06:30', '07:30', '08:30', '12:00', '13:00', '17:30', '18:30', '19:30'];
+  var LANES = 3;
+  var loadedAt = new Date();
+
+  // Session storage survives a reload of the same tab. If it is blocked, the
+  // window name does the same job.
+  function read() {
+    var raw = null;
+    try { raw = window.sessionStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (!raw && window.name.indexOf(KEY + '=') === 0) { raw = window.name.slice(KEY.length + 1); }
+    try { return raw ? JSON.parse(raw) : null; } catch (e2) { return null; }
+  }
+  function write(state) {
+    var raw = JSON.stringify(state);
+    try { window.sessionStorage.setItem(KEY, raw); } catch (e) { window.name = KEY + '=' + raw; }
+  }
+  function clear() {
+    try { window.sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    if (window.name.indexOf(KEY + '=') === 0) { window.name = ''; }
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  var saved = read();
+  var loads = saved && saved.loads > 0 ? saved.loads + 1 : 1;
+  var before = saved && saved.slots && saved.slots.length === TIMES.length * LANES ? saved.slots : null;
+
+  // 1 = Available, 0 = Full.
+  var slots = [];
+  var i;
+  for (i = 0; i < TIMES.length * LANES; i += 1) {
+    slots.push(Math.random() < 0.5 ? 1 : 0);
+  }
+  if (before && slots.join('') === before.join('')) {
+    slots[0] = 1 - slots[0]; // never show the same board twice in a row
+  }
+  write({ loads: loads, slots: slots });
+
+  document.getElementById('loaded').textContent =
+    pad(loadedAt.getHours()) + ':' + pad(loadedAt.getMinutes()) + ':' + pad(loadedAt.getSeconds());
+  document.getElementById('count').textContent = String(loads - 1);
+
+  var rows = document.getElementById('rows');
+  var open = 0;
+  var changed = 0;
+  TIMES.forEach(function (time, r) {
+    var tr = document.createElement('tr');
+    var th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = time;
+    tr.appendChild(th);
+    for (var lane = 0; lane < LANES; lane += 1) {
+      var index = r * LANES + lane;
+      var isOpen = slots[index] === 1;
+      var isChanged = !!before && before[index] !== slots[index];
+      var td = document.createElement('td');
+      var cell = document.createElement('div');
+      cell.className = 'slot ' + (isOpen ? 'is-open' : 'is-full') + (isChanged ? ' is-changed' : '');
+      var state = document.createElement('span');
+      state.className = 'slot-state';
+      state.textContent = isOpen ? 'Available' : 'Full';
+      var small = document.createElement('span');
+      small.className = 'slot-time';
+      small.textContent = time;
+      small.setAttribute('aria-hidden', 'true');
+      cell.appendChild(state);
+      cell.appendChild(small);
+      if (isChanged) {
+        var note = document.createElement('span');
+        note.className = 'sr-only';
+        note.textContent = ' (changed)';
+        cell.appendChild(note);
+      }
+      td.appendChild(cell);
+      tr.appendChild(td);
+      if (isOpen) { open += 1; }
+      if (isChanged) { changed += 1; }
+    }
+    rows.appendChild(tr);
+  });
+
+  var summary = document.getElementById('summary');
+  summary.innerHTML = '<strong>' + open + ' of ' + slots.length + '</strong> available' +
+    (before ? ' · <strong>' + changed + '</strong> changed' : ' today');
+  document.getElementById('legend').hidden = !before;
+
+  // "12 s ago" under the load time, so the gap between refreshes is visible.
+  var age = document.getElementById('age');
+  setInterval(function () {
+    var s = Math.max(0, Math.round((Date.now() - loadedAt.getTime()) / 1000));
+    age.textContent = s < 1 ? 'just now' : s < 60 ? s + ' s ago' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s ago';
+  }, 1000);
+
+  document.getElementById('reload').addEventListener('click', function () {
+    window.location.reload();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    clear();
+    window.location.reload();
+  });
+})();
+</script>
+</body>
+</html>

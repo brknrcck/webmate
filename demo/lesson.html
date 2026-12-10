@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Button Test: 12-Slide Lesson and Session Timer | WebMate</title>
+<meta name="description" content="A page for testing repeated taps on a Next button. A 12-slide lesson on tides, a button that never moves and a 60-second session timer that any click resets.">
+<meta name="theme-color" content="#F6F7FB">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-itunes-app" content="app-id=6754603951">
+<link rel="canonical" href="https://brknrcck.github.io/webmate/demo/lesson.html">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+      Test pages
+    </a>
+  </header>
+
+  <main>
+    <div class="title-row">
+      <h1>How tides work</h1>
+      <p class="counter" id="counter"><span class="sr-only">Slide </span><span id="counter-text">1 / 12</span></p>
+    </div>
+
+    <div class="session" id="session">
+      <span class="session-label">Session<span class="sr-only"> time left</span></span>
+      <div class="session-track" aria-hidden="true"><div class="session-fill" id="fill"></div></div>
+      <span class="session-time" id="time">1:00</span>
+    </div>
+
+    <div class="stage">
+      <ol class="rail" id="rail" aria-hidden="true"></ol>
+
+      <div class="slide-col" id="col">
+        <div class="slide" id="slide">
+          <div class="done" id="done" hidden>
+            <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#16A34A"/><path d="M17 29l8 8 15-17" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 id="done-title" tabindex="-1">Lesson complete</h2>
+            <p>You went through all 12 slides.</p>
+            <button class="btn btn-quiet" id="restart" type="button">Restart lesson</button>
+          </div>
+        </div>
+        <p class="sr-only" id="announce" aria-live="polite"></p>
+
+        <button class="btn next" id="next" type="button">
+          <span id="next-label">Next</span>
+          <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h13M12 5.5l5.5 5.5-5.5 5.5"/></svg>
+        </button>
+
+        <div class="timeout" id="timeout" role="alertdialog" aria-modal="true" aria-labelledby="timeout-title" aria-describedby="timeout-text" hidden>
+          <div class="timeout-card">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/><path d="M24 12v13l8 5" stroke="#92400E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 id="timeout-title">Still there?</h2>
+            <p id="timeout-text">Nobody clicked for <span id="timeout-secs">60</span> seconds, so the lesson is paused.</p>
+          </div>
+          <button class="btn next" id="here" type="button">I’m here</button>
+        </div>
+      </div>
+    </div>
+    <div class="backdrop" id="backdrop" hidden></div>
+    <noscript><p class="muted">This lesson needs JavaScript.</p></noscript>
+
+    <section class="info info-far">
+      <h2>How to run this test</h2>
+      <ol>
+        <li>Open this page in WebMate.</li>
+        <li>Add a Tap action and drop its marker on the Next button. The button stays in the same place on every slide.</li>
+        <li>Add a short Delay if you want time to read each slide.</li>
+        <li>Run 11 cycles to land on the last slide, or 12 to finish the lesson.</li>
+      </ol>
+    </section>
+
+    <section class="info">
+      <h2>Keeping the session alive</h2>
+      <p>The session bar counts down from 60 seconds and any click on the page sets it back to full. Leave the page alone and a “Still there?” message covers the lesson until somebody presses “I’m here”, which sits exactly where Next was.</p>
+      <p>To see keep-alive tapping, add a Tap and then a Delay of 30 to 45 seconds and let the two repeat. The bar never reaches zero.</p>
+      <p class="small muted">For a shorter timer, add <code>?session=15</code> to the address of this page. Any value from 5 to 600 seconds works.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Practice page for <a href="https://apps.apple.com/app/id6754603951">WebMate</a><span class="dot" aria-hidden="true">·</span><a class="foot-all" href="index.html">All test pages</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Pictures: three small SVG scenes drawn from numbers ---------- */
+
+  var SVG_OPEN = '<svg viewBox="0 0 260 88" focusable="false">';
+
+  // Earth, Moon and the water around the Earth, seen from above.
+  // moon: angle in degrees (0 = right, -90 = top). stretch: size of the bulge, 0 to 1.2.
+  function space(o) {
+    var cx = o.sun ? 156 : 130, cy = 44; // the Sun sits on the left, so the Earth moves over
+    var shiftX = 'translate(' + (cx - 150) + ' 0)';
+    var a = o.moon * Math.PI / 180;
+    var mx = cx + 74 * Math.cos(a);
+    var my = cy + 30 * Math.sin(a);
+    var dir = Math.atan2(my - cy, mx - cx) * 180 / Math.PI;
+    var s = '';
+    s += '<rect width="260" height="88" fill="#0F172A"/>';
+    s += '<g fill="#CBD5E1"><circle cx="34" cy="14" r="1"/><circle cx="62" cy="70" r="1.2"/><circle cx="98" cy="22" r="0.9"/>' +
+         '<circle cx="204" cy="12" r="1.1"/><circle cx="238" cy="62" r="1"/><circle cx="120" cy="78" r="0.9"/><circle cx="246" cy="26" r="0.8"/></g>';
+    if (o.sun) {
+      s += '<circle cx="-16" cy="44" r="50" fill="#FACC15" opacity="0.22"/><circle cx="-16" cy="44" r="40" fill="#FACC15"/>';
+    }
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="74" ry="30" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="2 5"/>';
+    if (o.ghost !== undefined) {
+      var g = o.ghost * Math.PI / 180;
+      s += '<circle cx="' + (cx + 74 * Math.cos(g)).toFixed(1) + '" cy="' + (cy + 30 * Math.sin(g)).toFixed(1) +
+           '" r="6" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="2 2"/>';
+    }
+    // Water: a ring around the Earth, stretched toward and away from the Moon.
+    var rx = 18 + 8 * o.stretch;
+    var ry = 18 - 2.5 * o.stretch;
+    var shift = o.oneSide ? 5 : 0;
+    s += '<ellipse cx="' + (cx + shift) + '" cy="' + cy + '" rx="' + (rx - shift).toFixed(1) + '" ry="' + ry.toFixed(1) +
+         '" fill="#38BDF8" transform="rotate(' + dir.toFixed(1) + ' ' + cx + ' ' + cy + ')"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#2563EB"/>';
+    s += '<g transform="' + shiftX + '"><path d="M143 36c4-3 9-2 10 2s-2 5-1 9-5 6-8 3-4-11-1-14z" fill="#4ADE80"/><circle cx="157" cy="50" r="3" fill="#4ADE80"/></g>';
+    if (o.pull) {
+      s += '<path transform="' + shiftX + '" d="M172 44h26M192 39l6 5-6 5" fill="none" stroke="#FDBA74" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    if (o.you !== undefined) {
+      var y = o.you * Math.PI / 180;
+      s += '<circle cx="' + (cx + 14 * Math.cos(y)).toFixed(1) + '" cy="' + (cy + 14 * Math.sin(y)).toFixed(1) + '" r="3.2" fill="#F97316" stroke="#FFFFFF" stroke-width="1.2"/>';
+      s += '<path transform="' + shiftX + '" d="M131 27a26 26 0 0 1 38 0M165 22l4.5 5.5-7 0.8" fill="none" stroke="#E2E8F0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    s += '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="6.5" fill="#E2E8F0"/>';
+    s += '<circle cx="' + (mx - 2).toFixed(1) + '" cy="' + (my - 1.5).toFixed(1) + '" r="1.6" fill="#94A3B8"/>';
+    return SVG_OPEN + s + '</svg>';
+  }
+
+  // A beach in cross-section. level: 0 (low water) to 1 (high water).
+  function shore(level) {
+    var y = 72 - level * 40;
+    var s = '';
+    s += '<rect width="260" height="88" fill="#E0F2FE"/>';
+    s += '<circle cx="222" cy="20" r="11" fill="#FDE68A"/>';
+    s += '<rect x="0" y="' + y.toFixed(1) + '" width="260" height="88" fill="#38BDF8"/>';
+    s += '<path d="M0 ' + (y + 5).toFixed(1) + 'q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#BAE6FD" stroke-width="2"/>';
+    s += '<path d="M110 88L260 22V88z" fill="#FCD34D"/>';
+    s += '<path d="M150 88L260 40V88z" fill="#FBBF24" opacity="0.5"/>';
+    s += '<g stroke="#0F172A" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"><path d="M6 32h74"/><path d="M6 72h74"/></g>';
+    s += '<g fill="#0F172A" font-size="8" font-weight="700"><text x="8" y="28">HIGH</text><text x="8" y="68">LOW</text></g>';
+    s += '<rect x="92" y="14" width="5" height="74" rx="2" fill="#7C2D12"/>';
+    s += '<g fill="#FFFFFF"><rect x="92" y="30" width="5" height="3"/><rect x="92" y="50" width="5" height="3"/><rect x="92" y="70" width="5" height="3"/></g>';
+    return SVG_OPEN + s + '</svg>';
+  }
+
+  // One day of water height as a curve, with invented times.
+  function chart() {
+    var d = '';
+    for (var x = 12; x <= 248; x += 4) {
+      var yy = 46 - 22 * Math.sin((x - 12) / 236 * 4 * Math.PI - 0.45);
+      d += (d ? 'L' : 'M') + x + ' ' + yy.toFixed(1);
+    }
+    var s = '';
+    s += '<rect width="260" height="88" fill="#F1F5F9"/>';
+    s += '<g stroke="#CBD5E1" stroke-width="1"><path d="M12 24h236M12 46h236M12 68h236"/></g>';
+    s += '<path d="' + d + '" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<g fill="#F97316" stroke="#FFFFFF" stroke-width="1.5"><circle cx="51" cy="24" r="4"/><circle cx="110" cy="68" r="4"/><circle cx="169" cy="24" r="4"/><circle cx="228" cy="68" r="4"/></g>';
+    s += '<g fill="#0F172A" font-size="8" font-weight="700" text-anchor="middle"><text x="51" y="14">03:10</text><text x="110" y="82">09:25</text><text x="169" y="14">15:35</text><text x="228" y="82">21:50</text></g>';
+    return SVG_OPEN + s + '</svg>';
+  }
+
+  /* ---------- The lesson ---------- */
+
+  var SLIDES = [
+    { t: 'The sea breathes',
+      p: 'On most coasts the sea climbs the beach and slides back down twice a day. That slow rise and fall is the tide.',
+      art: function () { return shore(0.5); } },
+    { t: 'The Moon pulls',
+      p: 'The Moon’s gravity tugs on everything on Earth. Rock barely budges, but the ocean is free to flow toward the pull.',
+      art: function () { return space({ moon: 0, stretch: 0, pull: true }); } },
+    { t: 'A bulge of water',
+      p: 'Water gathers on the side of Earth that faces the Moon. Wherever that bulge sits, the tide is high.',
+      art: function () { return space({ moon: 0, stretch: 1, oneSide: true }); } },
+    { t: 'A second bulge',
+      p: 'On the far side the Moon’s pull is weakest, so water lags behind in a second bulge. Two bulges mean two high tides.',
+      art: function () { return space({ moon: 0, stretch: 1 }); } },
+    { t: 'Earth spins beneath',
+      p: 'The bulges stay lined up with the Moon while Earth turns under them once a day. Every coast rides through both.',
+      art: function () { return space({ moon: 0, stretch: 1, you: -60 }); } },
+    { t: 'High, low, high, low',
+      p: 'Passing through a bulge brings high tide. The thinner water in between brings low tide, about six hours later.',
+      art: function () { return shore(0.12); } },
+    { t: 'Fifty minutes late',
+      p: 'The Moon moves along its orbit while Earth spins, so each day’s tides arrive about 50 minutes later than the day before.',
+      art: function () { return space({ moon: 32, ghost: 0, stretch: 1, you: 0 }); } },
+    { t: 'The Sun joins in',
+      p: 'The Sun pulls on the oceans too. It is so far away that its effect on the tide is a little less than half the Moon’s.',
+      art: function () { return space({ moon: -50, stretch: 0.8, sun: true }); } },
+    { t: 'Spring tides',
+      p: 'At new and full moon, the Sun and Moon pull along one line. High tides run higher and low tides drop lower.',
+      art: function () { return space({ moon: 180, stretch: 1.25, sun: true }); } },
+    { t: 'Neap tides',
+      p: 'At half moon the two pulls work at right angles and partly cancel. The gap between high and low tide shrinks.',
+      art: function () { return space({ moon: -90, stretch: 0.35, sun: true }); } },
+    { t: 'The shape of the shore',
+      p: 'Coastlines matter as well. A long, funnel-shaped bay can pile the water many metres high, while a small enclosed sea barely stirs.',
+      art: function () { return shore(1); } },
+    { t: 'Reading a tide table',
+      p: 'A tide table lists the time and height of every high and low water. Check one before you walk a beach or launch a boat.',
+      art: function () { return chart(); } }
+  ];
+  var TOTAL = SLIDES.length;
+
+  var box = document.getElementById('slide');
+  var done = document.getElementById('done');
+  var doneTitle = document.getElementById('done-title');
+  var counterText = document.getElementById('counter-text');
+  var announce = document.getElementById('announce');
+  var next = document.getElementById('next');
+  var nextLabel = document.getElementById('next-label');
+  var rail = document.getElementById('rail');
+
+  var index = 0;        // current slide, 0-based
+  var finished = false;
+  var bodies = [];
+
+  // Every slide is built once and stacked in the same grid cell. The card is
+  // always as tall as the longest slide, so the Next button never moves.
+  SLIDES.forEach(function (slide, i) {
+    var el = document.createElement('div');
+    el.className = 'slide-body';
+    el.innerHTML = '<div class="slide-art" aria-hidden="true">' + slide.art() + '</div>';
+    var h = document.createElement('h2');
+    h.className = 'slide-title';
+    h.textContent = slide.t;
+    var p = document.createElement('p');
+    p.className = 'slide-text';
+    p.textContent = slide.p;
+    el.appendChild(h);
+    el.appendChild(p);
+    box.insertBefore(el, done);
+    bodies.push(el);
+
+    var li = document.createElement('li');
+    li.textContent = String(i + 1);
+    rail.appendChild(li);
+  });
+
+  function render(quiet) {
+    var dots = rail.children;
+    for (var i = 0; i < TOTAL; i += 1) {
+      dots[i].className = finished || i < index ? 'is-done' : i === index ? 'is-now' : '';
+      bodies[i].classList.toggle('is-active', !finished && i === index);
+      bodies[i].classList.toggle('is-in', !quiet && !finished && i === index);
+    }
+    counterText.textContent = (index + 1) + ' / ' + TOTAL;
+    done.hidden = !finished;
+    next.classList.toggle('is-gone', finished);
+    nextLabel.textContent = index === TOTAL - 1 ? 'Finish' : 'Next';
+    if (quiet) { return; }
+    announce.textContent = finished
+      ? 'Lesson complete.'
+      : 'Slide ' + (index + 1) + ' of ' + TOTAL + '. ' + SLIDES[index].t + '. ' + SLIDES[index].p;
+  }
+
+  next.addEventListener('click', function () {
+    if (finished) { return; }
+    if (index < TOTAL - 1) {
+      index += 1;
+      render();
+    } else {
+      finished = true;
+      render();
+      if (document.activeElement === next) { doneTitle.focus(); }
+    }
+  });
+
+  document.getElementById('restart').addEventListener('click', function () {
+    index = 0;
+    finished = false;
+    render();
+    next.focus();
+  });
+
+  /* ---------- The session timer ---------- */
+
+  var session = document.getElementById('session');
+  var fill = document.getElementById('fill');
+  var time = document.getElementById('time');
+  var timeout = document.getElementById('timeout');
+  var backdrop = document.getElementById('backdrop');
+  var here = document.getElementById('here');
+
+  // 60 seconds, or ?session=N (5 to 600) for a shorter or longer run.
+  var SECONDS = 60;
+  var match = /[?&]session=(\d{1,3})(?:&|$)/.exec(window.location.search);
+  if (match) { SECONDS = Math.min(600, Math.max(5, parseInt(match[1], 10))); }
+  document.getElementById('timeout-secs').textContent = String(SECONDS);
+
+  var deadline = 0;
+  var timedOut = false;
+  var focusBefore = null;
+
+  function keepAlive() {
+    deadline = Date.now() + SECONDS * 1000;
+    tick();
+  }
+
+  function tick() {
+    if (timedOut) { return; }
+    var left = Math.max(0, deadline - Date.now());
+    var secs = Math.ceil(left / 1000);
+    time.textContent = Math.floor(secs / 60) + ':' + (secs % 60 < 10 ? '0' : '') + (secs % 60);
+    fill.style.transform = 'scaleX(' + (left / (SECONDS * 1000)).toFixed(4) + ')';
+    session.classList.toggle('is-low', secs <= 10);
+    session.classList.toggle('is-warn', secs > 10 && secs <= 20);
+    if (left <= 0) { showTimeout(); }
+  }
+
+  function showTimeout() {
+    timedOut = true;
+    focusBefore = document.activeElement;
+    timeout.hidden = false;
+    backdrop.hidden = false;
+    here.focus();
+  }
+
+  function hideTimeout() {
+    timedOut = false;
+    timeout.hidden = true;
+    backdrop.hidden = true;
+    if (focusBefore && focusBefore !== document.body && focusBefore.focus) { focusBefore.focus(); }
+    focusBefore = null;
+    keepAlive();
+  }
+
+  // Any click anywhere on the page counts as "still here".
+  document.addEventListener('click', function () {
+    if (!timedOut) { keepAlive(); }
+  }, true);
+
+  here.addEventListener('click', hideTimeout);
+
+  // While the message is up, keep keyboard focus on its one button.
+  document.addEventListener('keydown', function (event) {
+    if (timedOut && event.key === 'Tab') {
+      event.preventDefault();
+      here.focus();
+    }
+  });
+
+  render(true);
+  keepAlive();
+  setInterval(tick, 200);
+})();
+</script>
+</body>
+</html>
