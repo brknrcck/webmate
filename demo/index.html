@@ -1,108 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>WebMate has moved to webmateapp.com</title>
+<link rel="canonical" href="https://webmateapp.com/demo/">
+<meta http-equiv="refresh" content="0; url=https://webmateapp.com/demo/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auto Clicker Test Pages: Tap, Scroll, Refresh and Next Button</title>
-<meta name="description" content="Free auto clicker test pages: a tap counter with taps per second, a long page for auto scroll, a board that changes on every refresh and a Next button lesson.">
-<meta name="theme-color" content="#F6F7FB">
-<meta name="format-detection" content="telephone=no">
-<meta name="apple-itunes-app" content="app-id=6754603951">
-<link rel="canonical" href="https://brknrcck.github.io/webmate/demo/">
-<link rel="icon" type="image/png" href="../favicon.png">
-<link rel="stylesheet" href="demo.css">
+<script>location.replace("https://webmateapp.com/demo/" + location.hash);</script>
 </head>
 <body>
-<div class="page">
-  <header class="top">
-    <a class="back" href="../index.html">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
-      WebMate home
-    </a>
-  </header>
-
-  <main>
-    <p class="kicker">WebMate practice pages</p>
-    <h1>Auto clicker test pages</h1>
-    <p class="lead">Four small pages for checking that an auto clicker does what you set it up to do.</p>
-    <p>The tap test counts clicks and taps per second, and the scroll test is a long article with a progress bar and an end marker. The refresh test changes on every load, and the next-button test steps through a 12-slide lesson with a session timer.</p>
-
-    <ul class="tests">
-      <li>
-        <a class="test" href="clicker.html">
-          <span class="test-icon" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" stroke="#C2410C" stroke-width="2.4"><circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="4" fill="#C2410C"/></svg>
-          </span>
-          <div>
-            <h2>Tap test</h2>
-            <p>One large round button. Counts total taps and taps per second, and changes colour every 25 taps.</p>
-            <span class="test-go">Open the tap test</span>
-          </div>
-        </a>
-      </li>
-      <li>
-        <a class="test" href="article.html">
-          <span class="test-icon is-green" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" stroke="#166534" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v20M7.5 10.5 14 4l6.5 6.5M7.5 17.5 14 24l6.5-6.5"/></svg>
-          </span>
-          <div>
-            <h2>Scroll test</h2>
-            <p>A long bread recipe, more than 15 screens on a phone, with a progress bar and a “You reached the end” marker.</p>
-            <span class="test-go">Open the scroll test</span>
-          </div>
-        </a>
-      </li>
-      <li>
-        <a class="test" href="refresh.html">
-          <span class="test-icon is-sky" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" stroke="#075985" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 14a9 9 0 1 1-2.6-6.4"/><path d="M23.5 4.5v5.5H18"/></svg>
-          </span>
-          <div>
-            <h2>Refresh test</h2>
-            <p>A made-up pool booking board. Every load shows a new time, a higher reload count and reshuffled slots.</p>
-            <span class="test-go">Open the refresh test</span>
-          </div>
-        </a>
-      </li>
-      <li>
-        <a class="test" href="lesson.html">
-          <span class="test-icon is-violet" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" stroke="#5B21B6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h15M15 7.5l6.5 6.5-6.5 6.5"/></svg>
-          </span>
-          <div>
-            <h2>Next-button test</h2>
-            <p>A 12-slide lesson on tides. The Next button never moves, and a 60-second session timer resets on any click.</p>
-            <span class="test-go">Open the next-button test</span>
-          </div>
-        </a>
-      </li>
-    </ul>
-
-    <section class="info">
-      <h2>How to use them with WebMate</h2>
-      <p>WebMate is a browser with an auto clicker built in. It works on pages that are open inside its own browser, so start there.</p>
-      <ol>
-        <li>Open this page in WebMate and choose a test.</li>
-        <li>Add the action the page is built for: a Tap on the round button, a Scroll on the article, a Refresh on the booking board, or a Tap on Next in the lesson. Add a Delay between steps if you want to slow things down.</li>
-        <li>Choose how many cycles to repeat and press play.</li>
-        <li>Read the counters on the page. They show what really happened, so a run of 50 cycles should end on 50 taps or 50 reloads.</li>
-      </ol>
-    </section>
-
-    <section class="info">
-      <h2>Good to know</h2>
-      <ul>
-        <li>The pages are plain HTML, CSS and a few lines of script. There is no sign-in, no advertising, no tracking and no request to any other site.</li>
-        <li>Counters live in the page and are gone when you close the tab. The refresh test keeps its reload count in the tab’s session storage for the same reason.</li>
-        <li>The pool and the lesson are invented. Nothing can be booked and nothing is saved.</li>
-        <li>These are ordinary web pages, so they also work as a click test, scroll test or refresh test for any other browser automation, on a phone or on a desktop.</li>
-      </ul>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <p>Practice page for <a href="https://apps.apple.com/app/id6754603951">WebMate</a><span class="dot" aria-hidden="true">·</span><a class="foot-all" href="index.html">All test pages</a></p>
-  </footer>
-</div>
+<p>This page has moved to <a href="https://webmateapp.com/demo/">https://webmateapp.com/demo/</a>.</p>
 </body>
 </html>
